@@ -19,6 +19,21 @@ DICPCG:  Solving for Dz, Initial residual = 9.40022525657e-10, Final residual = 
 
 ## Метрика: жёсткий сдвиг отделён от кривизны
 ```
+case cases/01_bending  time 1  cells 64000
+Dz: min -0.247704 mm  max 0.126778 mm  max|Dz| 0.247704 mm
+mid-plane cells 800, x in [0.0005, 0.0995] m
+offset c0 = 0.123604 mm (жёсткая z-трансляция, в прогиб НЕ входит)
+slope c1 = -9.547901e-08  curvature c2 = -3.723952e-02 1/m
+kappa = 2*c2 = -0.074479 1/m   R^2 = 0.999999
+delta_tip (3-param) = 0.3724 mm
+delta_tip (2-param, как в check_verif) = 0.3724 mm
+profile Dz(x) - c0, mm:
+  x=0.0005  Dz-c0=+0.000093  fit-c0=-0.000009
+  x=0.0205  Dz-c0=-0.015548  fit-c0=-0.015652
+  x=0.0405  Dz-c0=-0.060982  fit-c0=-0.061086
+  x=0.0595  Dz-c0=-0.131739  fit-c0=-0.131843
+  x=0.0795  Dz-c0=-0.235269  fit-c0=-0.235371
+  x=0.0995  Dz-c0=-0.368572  fit-c0=-0.368690
 ```
 
 Вывод: в текущей конфигурации падения PCG нет. Ранее наблюдавшийся сбой

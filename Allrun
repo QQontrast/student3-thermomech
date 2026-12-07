@@ -2,6 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")" || exit 1
 mkdir -p results
+command -v blockMesh >/dev/null 2>&1 || { echo 'FAIL: OpenFOAM env not sourced'; exit 3; }
+python3 -c 'import numpy, scipy, pandas' || { echo 'FAIL: python deps missing (activate venv)'; exit 2; }
 echo "== FIP integrity =="
 python3 FIP-1.0/check/verify_fip.py > results/fip_verify.log 2>&1
 tail -1 results/fip_verify.log

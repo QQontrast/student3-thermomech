@@ -112,6 +112,11 @@ fip = run('tail -1 results/fip_verify.log')
 rows.append(('FIP integrity', fip, 'манифест без изменений',
              'PASS' if 'OK' in fip else 'FAIL'))
 
+if not any(r[0] == 'A5-int' and r[1].startswith('t=') for r in rows):
+    rows = [r for r in rows if not r[0].startswith('A5')]
+    rows.append(('A5-int', 'NO DATA: check_mapping.py не выдал снимков',
+                 'проверить окружение (pandas) и слот', 'FAIL'))
+
 os.makedirs('results', exist_ok=True)
 with open('results/verification_table.md', 'w', encoding='utf-8') as f:
     f.write('# Таблица верификации — фактические прогоны (ТЗ 8.1, 12)\n\n')
