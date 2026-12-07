@@ -10,4 +10,4 @@ else:  # uniform
     t = seg[seg.index('(')+1 : seg.index(')')].split()
     s = np.array([[float(x) for x in t]])
 print(v, 'sigma_xx,yy,zz MPa =',
-      round(s[:,0].mean()/1e6,1), round(s[:,3].mean()/1e6,1), round(s[:,5].mean()/1e6,1))
+      s[:,0].mean()/1e6, s[:,3].mean()/1e6, s[:,5].mean()/1e6)

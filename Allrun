@@ -16,8 +16,16 @@ python3 scripts/make_verif_cases.py
 bash cases/01_bending/Allrun
 bash cases/02_ring_gradient/Allrun
 bash cases/03_ring_free/Allrun
+bash cases/01_bending_ps/Allrun
+bash cases/01_bending_cnYes/Allrun
+bash cases/02_ring_gradient_psno/Allrun
+bash cases/02_ring_gradient_psyes/Allrun
 echo "== A5 / C17 / km =="
 python3 scripts/check_mapping.py
+python3 scripts/freeze_check.py > results/freeze_gradients.md 2>&1
+python3 scripts/pcg_zmode.py > results/pcg_zmode.log 2>&1
+python3 scripts/a3_branches.py cases/02_ring_gradient > results/a3_branches.md 2>&1
+python3 scripts/a3_branches.py cases/02_ring_gradient_psyes >> results/a3_branches.md 2>&1
 python3 scripts/ovality.py
 python3 FIP-1.0/scripts/km.py > results/km.txt
 echo "== tables =="

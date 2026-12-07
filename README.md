@@ -22,13 +22,22 @@ thermal_input/active -> stage1_fixture
 
 ## Статус (неделя 1)
 - A0: словари/единицы/тип alpha/Tref по исходнику — выполнено.
-- A1 PASS 0%: -252 / -360 / -630 МПа. Заморозка T: max|T-100| = 0.
-- A2-A4 FAIL: ограничение стокового сегрегированного решателя;
-  числа и причина в doc/report.md и issues/question-01.
+- A1 PASS: -252 / -360 / -630 МПа, отклонение < 1e-6 % (writePrecision 12,
+  полная точность в results/verification_table.md).
+- A2 PASS: delta 0.3724 мм (0.7% <= 2%), sigmaEq 4.044 МПа (<= 5).
+- A3 PASS: bore 0.9%, outer 2.6% (<= 3%).
+- A4 PASS: delta_d 0.6600 мм (0.00% <= 1%), sigmaEq 0.032 МПа (<= 2).
+  Причины прежних FAIL — постобработка и ГУ, не решатель; см. doc/report.md 4/4b
+  и issues/question-01-solver-limitation.md (RESOLVED).
+- Заморозка T (4.5): max|T(1)-T(0)| = 0 на равномерном И градиентных полях
+  (results/freeze_gradients.md).
 - Слот стадии 1: R01 (66,37800), P01 (71,72900), Кельвины.
-- A5 PASS по интегралу <=0.43% (порог 2%), карта ошибки в results/.
+- A5-int PASS <= 0.43% (порог 2%). A5-point на пике заглушки FAIL
+  (недоразрешение входной сетки: шаг phi 24 мм против пятна 3 мм);
+  A5-point на гладком поле 5.9e-05 PASS.
 - C17 PASS: юнит-тест овальности 1.2e-4 = 4A.
-- Не сделано: A6-A13, уровни B/C. План — issues/weekly-1.md.
+- A12 подтверждён: чистый клон -> Allrun -> идентичные таблицы.
+- Не сделано: A6-A11, A13, уровни B/C. План — issues/weekly-1.md.
 
 ## Тяжёлые данные
 Поля ([0-9]*/, *.vtk, *.npz) не в git; суммы — results/checksums.sha256.

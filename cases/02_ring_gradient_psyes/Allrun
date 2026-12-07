@@ -1,0 +1,11 @@
+#!/bin/bash
+set -uo pipefail
+cd "$(dirname "$0")" || exit 1
+find . -maxdepth 1 -type d -name '[0-9]*' ! -name '0' -exec rm -rf {} + 2>/dev/null
+rm -rf postProcessing
+blockMesh >log.blockMesh 2>&1 || { echo "blockMesh FAIL"; exit 1; }
+if [ -f system/setExprFieldsDict ]; then setExprFields >log.set 2>&1 || { echo "set FAIL"; exit 1; }; fi
+solidDisplacementFoam >log.run 2>&1 || { echo "solver FAIL"; tail -20 log.run; exit 1; }
+grep -q '^End' log.run || { echo "no End"; exit 1; }
+postProcess -func writeCellCentres -latestTime >log.cc 2>&1 || { echo "cc FAIL"; exit 1; }
+echo "OK $(basename "$PWD")"

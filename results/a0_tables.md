@@ -33,6 +33,9 @@ OpenFOAM v2406 (ESI). Путь: $FOAM_SOLVERS/stressAnalysis/solidDisplacementFo
    D — допуск; compactNormalStress — формулировка (на сошедшийся ответ не влияет).
 6. Поля: D, T, sigma, sigmaEq.
 
-## Карта материала (частично; литературная сверка — pending)
-Значения FIP 2.1. km.py: CE_IIW = 0.6283; Ms_Andrews = 321.9 C.
-Сверить с ASM Handbook Vol.4, EN 1011-2, Koistinen–Marburger (1959), Andrews (1965).
+## Карта материала (закрыто)
+Значения FIP 2.1. CE_IIW и Ms_Andrews посчитаны вручную по составу, арифметика
+и сверка с Andrews (1965) и EN 1011-2 — doc/report.md раздел 2.
+Контроль: CE_IIW = 0.6283, Ms = 321.9 C (совпадает с FIP-1.0/scripts/km.py).
+Прочие свойства сверены с ASM Handbook Vol.4; Koistinen–Marburger (1959)
+используется для f_M(T).
