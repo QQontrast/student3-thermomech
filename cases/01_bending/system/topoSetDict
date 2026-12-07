@@ -1,0 +1,6 @@
+actions
+(
+    { name pinFaces; type faceSet; action new; source boxToFace;
+      box (-1e-6 -1e-6 -1e-6) (0.0011 0.0011 1e-6); }
+    { name pinFaces; type faceSet; action subset; source patchToFace; patch z0; }
+);

@@ -1,9 +1,12 @@
 #!/bin/bash
+set -uo pipefail
 cd "$(dirname "$0")" || exit 1
 find . -maxdepth 1 -type d -name '[0-9]*' ! -name '0' -exec rm -rf {} + 2>/dev/null
-blockMesh > log.blockMesh 2>&1 || { echo "blockMesh FAIL"; exit 0; }
-checkMesh > log.checkMesh 2>&1
-if [ -f system/setExprFieldsDict ]; then setExprFields > log.set 2>&1 || echo "setExprFields FAIL"; fi
-solidDisplacementFoam > log.run 2>&1 || echo "solver FAIL (see log.run)"
-postProcess -func writeCellCentres > log.cc 2>&1
-exit 0
+rm -rf processor* postProcessing
+blockMesh >log.blockMesh 2>&1 || { echo "blockMesh FAIL"; exit 1; }
+setExprFields >log.set 2>&1 || { echo "setExprFields FAIL"; exit 1; }
+decomposePar >log.decomp 2>&1 || { echo "decomposePar FAIL"; exit 1; }
+mpirun -np 6 solidDisplacementFoam -parallel >log.run 2>&1 || { echo "solver FAIL"; tail -20 log.run; exit 1; }
+reconstructPar -latestTime >log.recon 2>&1 || { echo "reconstruct FAIL"; exit 1; }
+postProcess -func writeCellCentres -latestTime >log.cc 2>&1 || { echo "cc FAIL"; exit 1; }
+echo "OK 01_bending"

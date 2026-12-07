@@ -1,0 +1,8 @@
+#!/bin/bash
+cd "$(dirname "$0")" || exit 1
+for c in cases/00_bar/run_1D cases/00_bar/run_2D cases/00_bar/run_3D cases/01_bending cases/02_ring_gradient cases/03_ring_free; do
+  [ -d "$c" ] || continue
+  ( cd "$c" && find . -maxdepth 1 -type d -name '[0-9]*' ! -name '0' -exec rm -rf {} + ; rm -rf processor* postProcessing )
+done
+rm -f thermal_input/stage1_fixture/grid_T.npz thermal_input/stage1_fixture_p01/grid_T.npz
+echo cleaned

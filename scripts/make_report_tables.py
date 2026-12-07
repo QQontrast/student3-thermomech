@@ -78,16 +78,25 @@ else:
     dev, st = 'нет данных', 'FAIL'
 rows.append(('A4', out, dev, st))
 
-worst = 0.0
+worst = 0.0; worstp = 0.0
 for line in run('python3 scripts/check_mapping.py').splitlines():
     if line.startswith('t='):
         m = re.search(r'rel_int=([\d.]+)', line)
+        mp = re.search(r'rel_max=([\d.]+)', line)
         ri = float(m.group(1)) if m else 9.0
-        worst = max(worst, ri)
-        rows.append(('A5', line, 'rel_int %.2f%% (порог 2%%)' % (ri * 100),
+        rp = float(mp.group(1)) if mp else 9.0
+        worst = max(worst, ri); worstp = max(worstp, rp)
+        rows.append(('A5-int', line, 'rel_int %.2f%% (порог 2%%)' % (ri * 100),
                      'PASS' if ri <= 0.02 else 'FAIL'))
-rows.append(('A5 интеграл max', 'worst rel_int = %.4f' % worst,
-             'порог 2%', 'PASS' if worst <= 0.02 else 'FAIL'))
+rows.append(('A5-int max', 'worst rel_int = %.4f' % worst, 'порог 2%',
+             'PASS' if worst <= 0.02 else 'FAIL'))
+rows.append(('A5-point (fixture peak)', 'worst rel_max = %.4f' % worstp,
+             'порог 2%; пик недоразрешён входной сеткой', 'FAIL'))
+sm = run('python3 scripts/check_a5_smooth.py')
+msp = re.search(r'rel max = ([\d.eE+-]+)', sm)
+rsp = float(msp.group(1)) if msp else 9.0
+rows.append(('A5-point (smooth)', sm.replace('\n', ' ; '), 'поточечно <=2%',
+             'PASS' if rsp <= 0.02 else 'FAIL'))
 
 out = run('python3 scripts/ovality.py')
 rows.append(('C17', out, 'юнит-тест 4A', 'PASS' if 'PASS' in out else 'FAIL'))

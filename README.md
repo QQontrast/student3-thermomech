@@ -33,3 +33,5 @@ thermal_input/active -> stage1_fixture
 ## Тяжёлые данные
 Поля ([0-9]*/, *.vtk, *.npz) не в git; суммы — results/checksums.sha256.
 Слот регенерируется Allrun из FIP. Данных заказчика нет: всё модельное.
+## Статус (неделя 2)
+- A1–A4 PASS; A5-int PASS, A5-point(fixture peak) FAIL (недоразрешение), A5-point(smooth) PASS.

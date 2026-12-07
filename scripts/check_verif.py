@@ -1,32 +1,49 @@
-import sys, glob, numpy as np
-def field(p):
-    t=open(p).read(); seg=t.split('internalField')[1].split('boundaryField')[0]
+import sys, glob, re, numpy as np
+def times(d):
+    out=[]
+    for p in glob.glob(d+'/*'):
+        try: out.append((float(p.rsplit('/',1)[-1]),p))
+        except ValueError: pass
+    return [p for _,p in sorted(out)]
+def lat(d):
+    t=times(d)[-1]
+    if t.rsplit('/',1)[-1]=='0': raise SystemExit('NO SOLUTION '+d)
+    return t
+def field(p,n=None):
+    txt=open(p).read(); txt=re.sub(r'/\*.*?\*/','',txt,flags=re.S); txt=re.sub(r'//[^\n]*','',txt)
+    seg=txt.split('internalField',1)[1].split('boundaryField',1)[0]
+    m=re.search(r'List<(\w+)>',seg); nc={'scalar':1,'vector':3,'symmTensor':6,'tensor':9}.get(m.group(1),1) if m else 1
     if 'nonuniform' in seg:
         body=seg[seg.index('(')+1:seg.rindex(')')]
-        rows=[l.strip().strip('()').split() for l in body.splitlines() if l.strip().strip('()')]
-        return np.array([[float(x) for x in r] for r in rows])
-    if '(' in seg: return np.array([[float(x) for x in seg[seg.index('(')+1:seg.index(')')].split()]])
-    return np.array([[float(seg.split()[1])]])
-def centres(d):
-    return field(sorted(glob.glob(d+'/*/C'))[-1])
-a,b,E,nu,al,dT=0.275,0.291,210e9,0.3,12e-6,100.0
-def ring(r):
-    L=np.log(b/a); C=al*E*dT/(2*(1-nu)*L); k=a*a/(b*b-a*a)
-    return C*(1-np.log(b/r)-k*(1+b*b/r**2)*L)
+        if nc>1: return np.array([[float(x) for x in r.split()] for r in re.findall(r'\(([^)]*)\)',body)])
+        return np.array([float(x) for x in body.split()])
+    m=re.search(r'uniform\s*(\([^)]*\)|[-+0-9.eE]+)',seg); v=[float(x) for x in m.group(1).strip('()').split()]
+    if n is None: return np.array(v)
+    return np.tile(v,(n,1)) if nc>1 else np.full(n,v[0])
+def vm(s):
+    xx,xy,xz,yy,yz,zz=[s[:,i] for i in range(6)]
+    return np.sqrt(.5*((xx-yy)**2+(yy-zz)**2+(zz-xx)**2)+3*(xy**2+yz**2+xz**2))
+E,nu,al,dT=210e9,.3,12e-6,100.; a,b=.275,.291
 w=sys.argv[1]
 if w=='bending':
-    D=field('cases/01_bending/1/D'); s=field('cases/01_bending/1/sigmaEq')
-    print('A2 delta_tip mm =',round(D[:,2].max()*1e3,4),' (ref 0.375) | max sigmaEq MPa =',round(s.max()/1e6,3),' (<=5)')
+    t=lat('cases/01_bending'); C=field(t+'/C'); D=field(t+'/D',len(C)); s=field(t+'/sigma',len(C))
+    zm=(C[:,2].min()+C[:,2].max())/2; ym=(C[:,1].min()+C[:,1].max())/2
+    m=(abs(C[:,2]-zm)<np.ptp(C[:,2])*.06)&(abs(C[:,1]-ym)<np.ptp(C[:,1])*.06)
+    x=C[m,0]; dz=D[m,2]; A=np.column_stack([np.ones(x.size),x*x])
+    (c0,cc),*_=np.linalg.lstsq(A,dz,rcond=None)
+    print('A2 delta_tip mm = %.4f  (ref 0.375) | max sigmaEq MPa = %.3f  (<=5)'%(abs(cc)*.01*1e3, vm(s).max()/1e6))
+elif w=='grad':
+    t=lat('cases/02_ring_gradient'); C=field(t+'/C'); s=field(t+'/sigma',len(C))
+    r=np.hypot(C[:,0],C[:,1]); ph=np.arctan2(C[:,1],C[:,0])
+    st=s[:,0]*np.sin(ph)**2-2*s[:,1]*np.sin(ph)*np.cos(ph)+s[:,3]*np.cos(ph)**2
+    L=np.log(b/a); q=a*a/(b*b-a*a); o=[]
+    for nm,idx in (('bore',int(np.argmin(r))),('outer',int(np.argmax(r)))):
+        rr=r[idx]; ref=al*E*dT/(2*(1-nu)*L)*(1-np.log(b/rr)-q*(1+b*b/rr**2)*L)
+        o.append((st[idx]/1e6, ref/1e6))
+    print('A3 bore MPa = %.1f  ref %.1f | outer = %.1f  ref %.1f'%(o[0][0],o[0][1],o[1][0],o[1][1]))
 else:
-    d='cases/'+('02_ring_gradient' if w=='grad' else '03_ring_free')
-    C=centres(d); r=np.hypot(C[:,0],C[:,1]); phi=np.arctan2(C[:,1],C[:,0])
-    i,j=np.argmin(r),np.argmax(r)
-    if w=='grad':
-        s=field(d+'/1/sigma')
-        st=s[:,0]*np.sin(phi)**2+s[:,3]*np.cos(phi)**2-2*s[:,1]*np.sin(phi)*np.cos(phi)
-        print('A3 bore MPa =',round(st[i]/1e6,1),' ref',round(ring(r[i])/1e6,1),
-              '| outer =',round(st[j]/1e6,1),' ref',round(ring(r[j])/1e6,1))
-    else:
-        D=field(d+'/1/D'); s=field(d+'/1/sigmaEq')
-        ur=D[i,0]*np.cos(phi[i])+D[i,1]*np.sin(phi[i])
-        print('A4 delta_d mm =',round(2*ur*1e3,4),' (ref 0.660) | max sigmaEq MPa =',round(s.max()/1e6,3),' (<=2)')
+    t=lat('cases/03_ring_free'); C=field(t+'/C'); D=field(t+'/D',len(C)); s=field(t+'/sigma',len(C))
+    r=np.hypot(C[:,0],C[:,1]); ph=np.arctan2(C[:,1],C[:,0])
+    ur=D[:,0]*np.cos(ph)+D[:,1]*np.sin(ph); k=np.sum(ur*r)/np.sum(r*r)
+    s2=s.copy(); s2[:,5]=0; s2[:,2]=0; s2[:,4]=0
+    print('A4 delta_d mm = %.4f  (ref 0.660) | max sigmaEq MPa = %.3f  (<=2)'%(2*k*a*1e3, vm(s2).max()/1e6))

@@ -23,7 +23,7 @@ stressAnalysis{nCorrectors 300;D 1e-09;T 1e-09;compactNormalStress yes;}
 '''
 CD = H%('dictionary','controlDict') + '''application solidDisplacementFoam;startFrom startTime;startTime 0;
 stopAt endTime;endTime 1;deltaT 1;writeControl runTime;writeInterval 1;
-writeFormat ascii;purgeWrite 0;runTimeModifiable yes;
+writeFormat ascii;writePrecision 12;purgeWrite 0;runTimeModifiable yes;
 '''
 for v,(sym,exp) in VAR.items():
     d = f'cases/00_bar/run_{v}'

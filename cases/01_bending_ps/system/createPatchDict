@@ -1,0 +1,6 @@
+pointSync false;
+patches
+(
+    { name zPin; patchInfo { type patch; }
+      constructFrom set; set pinFaces; }
+);
