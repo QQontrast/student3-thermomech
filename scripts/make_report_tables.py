@@ -30,14 +30,18 @@ def freeze():
 rows = []
 EXP = {'1D': (-252., 0., 0.), '2D': (-360., -360., 0.),
        '3D': (-630., -630., -630.)}
+NUM = r'([-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)'
 for v in ('1D', '2D', '3D'):
     out = run('python3 scripts/check_bar.py ' + v)
-    m = re.search(r'=\s*([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)', out)
+    m = re.search(r'=\s*' + NUM + r'\s+' + NUM + r'\s+' + NUM, out)
     if m:
         got = [float(x) for x in m.groups()]
-        errs = [abs(g - e) / abs(e) * 100 if e else abs(g)
-                for g, e in zip(got, EXP[v])]
-        dev = 'max %.2f%% (порог 1%%)' % max(errs)
+        scale = max(abs(e) for e in EXP[v])
+        errs = [abs(g - e) / scale * 100 for g, e in zip(got, EXP[v])]
+        zeros = [abs(g) for g, e in zip(got, EXP[v]) if e == 0]
+        off = max(zeros) if zeros else 0.0
+        dev = ('max %.2e%% от масштаба %.0f МПа (порог 1%%); '
+               'поперечные <= %.2e МПа' % (max(errs), scale, off))
         st = 'PASS' if max(errs) <= 1 else 'FAIL'
     else:
         dev, st = 'нет данных', 'FAIL'

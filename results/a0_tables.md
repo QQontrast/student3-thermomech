@@ -30,7 +30,7 @@ OpenFOAM v2406 (ESI). Путь: $FOAM_SOLVERS/stressAnalysis/solidDisplacementFo
 3. Tref ОТСУТСТВУЕТ -> отсчёт зашивается в подаваемое dT.
 4. Переключатель planeStress в mechanicalProperties.
 5. stressAnalysis/nCorrectors — число внешних корректоров сегрегированного цикла;
-   D — допуск; compactNormalStress — формулировка (на сошедшийся ответ не влияет).
+   D — допуск; compactNormalStress — формулировка (A/B прогон 01_bending_cnYes: влияет ДО сходимости 0.56%/5.9%, на сошедшемся - в пределах допуска).
 6. Поля: D, T, sigma, sigmaEq.
 
 ## Карта материала (закрыто)
