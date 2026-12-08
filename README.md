@@ -36,7 +36,7 @@ thermal_input/active -> stage1_fixture
   (недоразрешение входной сетки: шаг phi 24 мм против пятна 3 мм);
   A5-point на гладком поле 5.9e-05 PASS.
 - C17 PASS: юнит-тест овальности 1.2e-4 = 4A.
-- A12 частично подтверждён: verification_table.md и pcg_zmode.md идентичны в чистом клоне; a3_branches.md - повторный прогон идёт (results/a12_reproducibility.md).
+- A12 подтверждён полностью: чистый клон -> Allrun до DONE -> 5 артефактов побайтово идентичны (results/a12_reproducibility.md).
 - Не сделано: A6-A11, A13, уровни B/C. План — issues/weekly-1.md.
 
 ## Тяжёлые данные
